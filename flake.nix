@@ -17,36 +17,7 @@
     let
       lib = pkgs.haskell.lib.compose;
 
-      sources = {
-        dhall-haskell = builtins.fetchGit {
-          url =- "https://github.com/nikita-volkov/dhall-haskell";
-          rev ="c3264e5ed34566b66badb301211847ac4f78e697";
-          #subdirs: [dhall]
-        };
-        hasql-dev = builtins.fetchGit {
-          url = "https://github.com/nikita-volkov/hasql-dev";
-          rev = "76d8faaa706872e0fe9b1036aa011edd2eb9d0ed";
-        };
-        relations = builtins.fetchGit {
-          url = "https://github.com/nikita-volkov/relations";
-          rev = "fac9e0445677a6493f1954f491921c5a7442cd58";
-        };
-        syntactic-class = builtins.fetchGit {
-          url = "https://github.com/nikita-volkov/syntactic-class";
-          rev = "b74373863e8bb0ef9877e0cd8dad5a3128d31818";
-        };
-        pgenie-gen = builtins.fetchGit {
-          url = "https://github.com/pgenie-io/gen-sdk";
-          rev = "16da0e55a346b3e8be3dfb0e32b4eef22cb19593"; # v0.4.0
-          #, subdirs: [haskell]}
-        };
-        pgenie = builtins.fetchGit {
-          url = "https://github.com/pgenie-io/pgenie";
-          rev = "ba2561e76fdc841d67523a10e0ebfb3bf434550c";
-          submodules = true;
-        };
-      };
-    in {
+    in rec {
       aeson-optics = lib.doJailbreak (self.callPackage ./pkgs/aeson-optics.nix { });
       algebraic-path = self.callPackage ./pkgs/algebraic-path.nix { };
       dhall-json = lib.doJailbreak (self.callPackage ./pkgs/dhall-json.nix { });
@@ -63,12 +34,14 @@
       text-builder-lawful-conversions = self.callPackage ./pkgs/text-builder-lawful-conversions.nix { };
       text-builder-time = self.callPackage ./pkgs/text-builder-time.nix { };
 
-      syntactic-class = self.callCabal2nix "syntactic-class" sources.syntactic-class {};
-      relations = self.callCabal2nix "relations" sources.relations {};
-      pgenie-gen = self.callCabal2nix "pgenie-gen" "${sources.pgenie-gen}/haskell" {};
-      dhall-haskell = self.callCabal2nix "dhall-haskell" "${sources.dhall-haskell}/dhall" {};
-      hasql-dev = self.callCabal2nix "hasql-dev" sources.hasql-dev {};
-      pgenie = lib.dontCheck (self.callCabal2nix "pgenie" sources.pgenie {});
+      postgresql-syntax = self.callPackage ./pkgs/postgresql-syntax.nix {};
+
+      syntactic-class = self.callPackage ./pkgs/syntactic-class.nix {};
+      relations = self.callPackage ./pkgs/relations.nix {};
+      pgenie-gen = lib.dontCheck (self.callPackage ./pkgs/pgenie-gen.nix {});
+      dhall = self.callPackage ./pkgs/dhall.nix {};
+      hasql-dev = self.callPackage ./pkgs/hasql-dev.nix {};
+      pgenie = lib.dontCheck (self.callPackage ./pkgs/pgenie.nix {});
     };
   in mkOutputs {
     systems = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];

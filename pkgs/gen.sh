@@ -17,6 +17,7 @@ PACKAGES=(
   "testcontainers-postgresql-0.2.0.1"
   "text-builder-lawful-conversions-0.1.4.1"
   "text-builder-time-0.1"
+  "postgresql-syntax-0.4.3.1"
 )
 
 for pkg in "${PACKAGES[@]}"; do
@@ -24,3 +25,14 @@ for pkg in "${PACKAGES[@]}"; do
   echo "Generating $pkg"
   cabal2nix --no-check "cabal://${pkg}" > "${basename}.nix"
 done
+
+cabal2nix --subpath "dhall" --revision "c3264e5ed34566b66badb301211847ac4f78e697" "https://github.com/nikita-volkov/dhall-haskell" > dhall.nix
+
+cabal2nix --revision "76d8faaa706872e0fe9b1036aa011edd2eb9d0ed" "https://github.com/nikita-volkov/hasql-dev" > hasql-dev.nix
+cabal2nix --revision "fac9e0445677a6493f1954f491921c5a7442cd58" "https://github.com/nikita-volkov/relations" > relations.nix
+cabal2nix --revision "b74373863e8bb0ef9877e0cd8dad5a3128d31818" "https://github.com/nikita-volkov/syntactic-class" > syntactic-class.nix
+
+cabal2nix  --subpath haskell  --revision "16da0e55a346b3e8be3dfb0e32b4eef22cb19593" "https://github.com/pgenie-io/gen-sdk" > pgenie-gen.nix
+
+cabal2nix --revision "ba2561e76fdc841d67523a10e0ebfb3bf434550c" "https://github.com/pgenie-io/pgenie" > pgenie.nix
+
